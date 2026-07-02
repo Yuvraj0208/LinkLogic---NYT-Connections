@@ -274,6 +274,51 @@ def submit_guess(body: GuessBody):
         return result
 
 
+@app.get("/api/session/{session_id}/summary")
+def session_summary(session_id: int):
+    """Post-game share grid: the true color of every word in every guess.
+
+    Only available once the game is finished, so it never leaks answers
+    mid-game. Rebuilding the grid is a 4-table join: guesses -> guess_words
+    -> category_words -> categories, scoped to the session's puzzle.
+    """
+    with pool.connection() as conn:
+        session = conn.execute(
+            "SELECT gs.puzzle_id, gs.mistakes, gs.solved, gs.finished_at,"
+            "       p.nyt_number, p.puzzle_date"
+            " FROM game_sessions gs JOIN puzzles p ON p.puzzle_id = gs.puzzle_id"
+            " WHERE gs.session_id = %s",
+            (session_id,),
+        ).fetchone()
+        if not session:
+            raise HTTPException(404, "Unknown session")
+        if not session["finished_at"]:
+            raise HTTPException(400, "Game still in progress")
+
+        rows = conn.execute(
+            """
+            SELECT g.guess_number, c.difficulty
+            FROM guesses g
+            JOIN guess_words gw    ON gw.guess_id    = g.guess_id
+            JOIN category_words cw ON cw.word_id     = gw.word_id
+            JOIN categories c      ON c.category_id  = cw.category_id
+            WHERE g.session_id = %s AND c.puzzle_id = %s
+            ORDER BY g.guess_number, c.difficulty
+            """,
+            (session_id, session["puzzle_id"]),
+        ).fetchall()
+        grid: dict[int, list[int]] = {}
+        for r in rows:
+            grid.setdefault(r["guess_number"], []).append(r["difficulty"])
+        return {
+            "nyt_number": session["nyt_number"],
+            "puzzle_date": session["puzzle_date"],
+            "mistakes": session["mistakes"],
+            "solved": session["solved"],
+            "guesses": [grid[n] for n in sorted(grid)],
+        }
+
+
 # ---------------------------------------------------------------------------
 # Stats endpoints (thin wrappers over the views in db/03_views.sql)
 # ---------------------------------------------------------------------------
