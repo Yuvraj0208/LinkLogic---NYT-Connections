@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Link Logic &mdash; Connections + SQL Solver</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Link Logic</h1>
+      <p class="tagline">NYT Connections with a PostgreSQL solving assistant</p>
+    </div>
+    <nav id="tabs" class="hidden">
+      <button data-tab="game"   class="tab active">Game</button>
+      <button data-tab="solver" class="tab">Solver</button>
+      <button data-tab="stats"  class="tab">Stats</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ============ START ============ -->
+    <section id="screen-start">
+      <h2>Create four groups of four!</h2>
+      <div class="card">
+        <label for="username">Player name</label>
+        <input id="username" maxlength="40" placeholder="Your name" autocomplete="off"/>
+        <div class="picker">
+          <button id="btn-random" class="primary">Random puzzle</button>
+          <span class="muted">or pick a date</span>
+          <input type="date" id="pick-date"/>
+          <button id="btn-bydate">Play this date</button>
+        </div>
+        <p id="meta-line" class="muted"></p>
+        <p id="start-error" class="error"></p>
+      </div>
+    </section>
+
+    <!-- ============ GAME ============ -->
+    <section id="screen-game" class="hidden">
+      <div id="puzzle-info" class="muted"></div>
+      <div id="solved-groups"></div>
+      <div id="grid"></div>
+      <div id="mistakes">Mistakes remaining: <span id="dots"></span></div>
+      <div class="controls">
+        <button id="btn-shuffle"  class="ghost">Shuffle</button>
+        <button id="btn-deselect" class="ghost">Deselect all</button>
+        <button id="btn-submit" disabled>Submit</button>
+      </div>
+      <div id="endcard" class="hidden"></div>
+    </section>
+
+    <!-- ============ SOLVER ============ -->
+    <section id="screen-solver" class="hidden">
+      <h2>Solver Assistant</h2>
+      <p class="muted">
+        Every hint below is a SQL query over the <em>other</em> puzzles in the
+        archive &mdash; the current puzzle's answers are never consulted.
+      </p>
+      <div class="solver-tools">
+        <div class="tool card">
+          <h3>Word history</h3>
+          <p class="muted small">Every past appearance of a word (3-table join).</p>
+          <div class="row">
+            <input id="solver-word" placeholder="e.g. HEAT" autocomplete="off"/>
+            <button id="btn-word-history">Look up</button>
+          </div>
+        </div>
+        <div class="tool card">
+          <h3>Signals for the current grid</h3>
+          <p class="muted small">Runs against the 16 words you are playing right now.</p>
+          <div class="row wrap">
+            <button id="btn-candidates">Candidate groups</button>
+            <button id="btn-pairs">Pair signals</button>
+            <button id="btn-traps">Trap words</button>
+          </div>
+        </div>
+        <div class="tool card">
+          <h3>Theme hypothesis</h3>
+          <p class="muted small">Fuzzy-match your theory against 4,400+ past category names (pg_trgm).</p>
+          <div class="row">
+            <input id="solver-theme" placeholder='e.g. basketball teams' autocomplete="off"/>
+            <button id="btn-theme">Check archive</button>
+          </div>
+        </div>
+      </div>
+      <div id="solver-results"></div>
+    </section>
+
+    <!-- ============ STATS ============ -->
+    <section id="screen-stats" class="hidden">
+      <h2>Stats</h2>
+      <div class="stats-grid">
+        <div class="card"><h3>Leaderboard</h3><div id="stats-leaderboard"></div></div>
+        <div class="card"><h3>Solve order by color</h3><div id="stats-colors"></div></div>
+        <div class="card"><h3>Hardest puzzles so far</h3><div id="stats-hardest"></div></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="hidden"></div>
+  <script src="game.js"></script>
+</body>
+</html>

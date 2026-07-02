@@ -1,0 +1,223 @@
+/* Link Logic — NYT Connections look & feel */
+
+:root {
+  --yellow: #f9df6d;
+  --green:  #a0c35a;
+  --blue:   #b0c4ef;
+  --purple: #ba81c5;
+  --tile:   #efefe6;
+  --tile-selected: #5a594e;
+  --ink:    #121212;
+  --muted:  #7b7b7b;
+  --line:   #e2e2e2;
+  --bg:     #fbfbf4;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 1.2rem 1rem 0.6rem;
+  border-bottom: 1px solid var(--line);
+}
+
+h1 { margin: 0; font-size: 1.8rem; letter-spacing: -0.5px; }
+.tagline { margin: 0.15rem 0 0; color: var(--muted); font-size: 0.85rem; }
+
+main { max-width: 720px; margin: 0 auto; padding: 1rem; }
+
+.hidden { display: none !important; }
+.muted  { color: var(--muted); }
+.small  { font-size: 0.8rem; }
+.error  { color: #c4302b; min-height: 1.2em; }
+
+.card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 1rem 1.2rem;
+  margin: 0.8rem 0;
+}
+
+label { display: block; font-weight: 600; margin-bottom: 0.3rem; }
+
+input {
+  font: inherit;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #c9c9c9;
+  border-radius: 8px;
+  background: #fff;
+}
+#username { width: 100%; max-width: 320px; }
+
+button {
+  font: inherit;
+  font-weight: 600;
+  padding: 0.55rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid var(--ink);
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, transform 0.05s;
+}
+button:hover:not(:disabled) { background: var(--ink); color: #fff; }
+button:active:not(:disabled) { transform: scale(0.97); }
+button:disabled { opacity: 0.35; cursor: default; }
+button.primary { background: var(--ink); color: #fff; }
+button.primary:hover { background: #333; }
+button.ghost { border-color: #bbb; }
+
+.picker {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin: 1rem 0 0.5rem;
+}
+
+/* ------------------------- tabs ------------------------- */
+nav { display: flex; gap: 0.4rem; }
+.tab { border: none; background: transparent; color: var(--muted); padding: 0.4rem 0.7rem; }
+.tab:hover { background: #eee; color: var(--ink); }
+.tab.active { color: var(--ink); font-weight: 700; border-bottom: 3px solid var(--ink); border-radius: 0; }
+
+/* ------------------------- game board ------------------------- */
+#puzzle-info { text-align: center; margin: 0.4rem 0 0.8rem; font-size: 0.9rem; }
+
+#grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.tile {
+  aspect-ratio: 5 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 4px;
+  background: var(--tile);
+  border: none;
+  border-radius: 8px;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: clamp(0.6rem, 2.4vw, 1rem);
+  line-height: 1.1;
+  word-break: break-word;
+  user-select: none;
+}
+.tile.len-long  { font-size: clamp(0.5rem, 1.9vw, 0.8rem); }
+.tile.selected { background: var(--tile-selected); color: #fff; }
+.tile.shake { animation: shake 0.35s; }
+.tile:hover:not(.selected) { background: #e4e4d8; color: var(--ink); }
+
+@keyframes shake {
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+#solved-groups { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+
+.group-bar {
+  border-radius: 8px;
+  text-align: center;
+  padding: 0.7rem 0.5rem;
+  animation: pop 0.35s;
+}
+.group-bar .g-name  { font-weight: 800; text-transform: uppercase; }
+.group-bar .g-words { font-size: 0.9rem; margin-top: 2px; }
+.group-bar.diff-0 { background: var(--yellow); }
+.group-bar.diff-1 { background: var(--green); }
+.group-bar.diff-2 { background: var(--blue); }
+.group-bar.diff-3 { background: var(--purple); }
+
+@keyframes pop {
+  0% { transform: scale(0.85); opacity: 0.2; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+#mistakes { text-align: center; margin: 1rem 0 0.6rem; }
+#dots { letter-spacing: 6px; color: #5a594e; }
+
+.controls { display: flex; justify-content: center; gap: 0.6rem; flex-wrap: wrap; }
+
+#endcard {
+  text-align: center;
+  margin-top: 1.2rem;
+  padding: 1.2rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+#endcard h3 { margin: 0 0 0.4rem; font-size: 1.4rem; }
+
+/* ------------------------- toast ------------------------- */
+#toast {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: #fff;
+  padding: 0.6rem 1.2rem;
+  border-radius: 8px;
+  font-weight: 600;
+  z-index: 10;
+  animation: pop 0.25s;
+}
+
+/* ------------------------- solver / stats ------------------------- */
+.solver-tools { display: grid; gap: 0.4rem; }
+.tool h3 { margin: 0 0 0.2rem; }
+.tool .row { display: flex; gap: 0.5rem; margin-top: 0.5rem; flex-wrap: wrap; }
+.tool input { flex: 1 1 180px; }
+
+#solver-results { margin-top: 1rem; }
+#solver-results h4 { margin: 0.6rem 0 0.4rem; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  font-size: 0.88rem;
+}
+th, td { padding: 0.45rem 0.6rem; text-align: left; border-bottom: 1px solid var(--line); }
+th { background: #f4f4ec; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.4px; }
+tr:last-child td { border-bottom: none; }
+
+.badge {
+  display: inline-block;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.badge.diff-0 { background: var(--yellow); }
+.badge.diff-1 { background: var(--green); }
+.badge.diff-2 { background: var(--blue); }
+.badge.diff-3 { background: var(--purple); }
+
+.stats-grid { display: grid; gap: 0.4rem; }
+
+@media (min-width: 640px) {
+  .tile { font-size: clamp(0.7rem, 1.4vw, 1rem); }
+}
